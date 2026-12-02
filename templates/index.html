@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyFlow | Smart Study Planner</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/">
+        <span class="brand-mark">S</span>
+        <span>Study<span class="brand-light">Flow</span></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <a class="nav-link active" href="/">▦ <span>My Dashboard</span></a>
+      <div class="side-note">
+        <div class="note-icon">✦</div>
+        <strong>Small steps every day.</strong>
+        <p>Your goals are closer than you think. Keep learning!</p>
+      </div>
+      <div class="sidebar-footer">STUDY SMART. STAY CONSISTENT.</div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">YOUR PERSONAL LEARNING SPACE</div>
+          <h1>My Dashboard <span class="wave">✦</span></h1>
+          <p class="subheading">Plan your study sessions and make every day count.</p>
+        </div>
+        <div class="today-pill"><span class="live-dot"></span> Stay focused</div>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <section class="stats-grid">
+        <article class="stat-card">
+          <div class="stat-top"><span>Total tasks</span><span class="stat-icon purple">▤</span></div>
+          <div class="stat-number">{{ total }}</div><div class="stat-caption">All your study goals</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>Completed</span><span class="stat-icon green">✓</span></div>
+          <div class="stat-number">{{ completed }}</div><div class="stat-caption">Tasks you've finished</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>Pending</span><span class="stat-icon orange">◷</span></div>
+          <div class="stat-number">{{ pending }}</div><div class="stat-caption">Still to work on</div>
+        </article>
+        <article class="stat-card progress-card">
+          <div class="stat-top"><span>Overall progress</span><span class="stat-icon blue">↗</span></div>
+          <div class="stat-number">{{ progress }}<small>%</small></div>
+          <div class="progress-track"><div class="progress-fill" style="width: {{ progress }}%"></div></div>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <section class="panel tasks-panel">
+          <div class="panel-heading">
+            <div><div class="eyebrow">YOUR PLAN</div><h2>Study tasks</h2></div>
+            <span class="task-count">{{ pending }} pending</span>
+          </div>
+          <div class="toolbar">
+            <input id="searchInput" type="search" placeholder="Search tasks or subjects...">
+            <select id="filterSelect" aria-label="Filter tasks">
+              <option value="all">All tasks</option>
+              <option value="pending">Pending</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+
+          <div class="task-list" id="taskList">
+            {% for task in tasks %}
+            <article class="task-row {% if task.completed %}is-complete{% endif %}"
+                     data-status="{{ 'completed' if task.completed else 'pending' }}"
+                     data-search="{{ (task.title ~ ' ' ~ task.subject)|lower }}">
+              <form action="{{ url_for('toggle_task', task_id=task.id) }}" method="post">
+                <button class="check-button" type="submit" title="Mark task complete">{% if task.completed %}✓{% endif %}</button>
+              </form>
+              <div class="task-info">
+                <strong>{{ task.title }}</strong>
+                <span>{{ task.subject }} <i>•</i> Due {{ task.due_date }}</span>
+              </div>
+              <span class="priority {{ task.priority|lower }}">{{ task.priority }}</span>
+              <form action="{{ url_for('delete_task', task_id=task.id) }}" method="post" onsubmit="return confirm('Delete this task?')">
+                <button class="delete-button" type="submit" title="Delete task">×</button>
+              </form>
+            </article>
+            {% else %}
+            <div class="empty-state" id="emptyState">
+              <div class="empty-icon">✎</div>
+              <strong>Your study plan starts here</strong>
+              <p>Add your first task using the form.</p>
+            </div>
+            {% endfor %}
+          </div>
+          <form action="{{ url_for('clear_completed') }}" method="post" class="clear-form">
+            <button class="text-button" type="submit" {% if completed == 0 %}disabled{% endif %}>Clear completed tasks</button>
+          </form>
+        </section>
+
+        <aside class="panel add-panel">
+          <div class="eyebrow">MAKE A PLAN</div>
+          <h2>Add a study task</h2>
+          <p class="panel-description">Break your goals into small, achievable steps.</p>
+          <form action="{{ url_for('add_task') }}" method="post" class="task-form">
+            <label for="title">Task name</label>
+            <input id="title" name="title" type="text" placeholder="e.g. Revise DBMS chapter 2" maxlength="100" required>
+            <label for="subject">Subject</label>
+            <input id="subject" name="subject" type="text" placeholder="e.g. Database Management" maxlength="60" required>
+            <label for="due_date">Due date</label>
+            <input id="due_date" name="due_date" type="date" required>
+            <label for="priority">Priority</label>
+            <select id="priority" name="priority">
+              <option>Low</option><option selected>Medium</option><option>High</option>
+            </select>
+            <button class="primary-button" type="submit">＋ Add task</button>
+          </form>
+          <div class="tip-box"><span>💡</span><div><strong>Study tip</strong><p>Focus on one task at a time. Consistency beats cramming!</p></div></div>
+        </aside>
+      </section>
+      <footer>Made for focused learning <span>♥</span> · StudyFlow</footer>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
