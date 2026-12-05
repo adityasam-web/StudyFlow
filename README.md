@@ -46,3 +46,6 @@ __pycache__/
 *.pyc
 studyflow.db
 ```
+## 📸 Screenshots
+
+![StudyFlow Dashboard](screenshot2.png)
